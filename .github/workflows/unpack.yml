@@ -1,0 +1,22 @@
+name: Unpack source
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack zip into repository root
+        run: |
+          set -e
+          rm -rf /tmp/unpack && mkdir -p /tmp/unpack
+          unzip -o hogwarts-game-source.zip -d /tmp/unpack
+          cp -a /tmp/unpack/hogwarts-game/. .
+          rm -f hogwarts-game-source.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Unpack hogwarts game source" || echo "Nothing to commit"
+          git push
