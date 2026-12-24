@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Hogwarts — A Wizarding World</title>
+<meta name="description" content="A full 3D open-world Hogwarts game: story mode, free roam, spells, duelling, Quidditch, potions and the whole castle.">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="vignette"></div>
+<div id="fade"></div>
+<div id="toast"></div>
+<div id="location-banner"><div id="location-name"></div><div id="location-sub"></div></div>
+
+<!-- ============ MAIN MENU ============ -->
+<section id="menu" class="screen">
+  <div class="menu-shade"></div>
+  <div class="menu-inner">
+    <div class="crest">⚜</div>
+    <h1 class="title">HOGWARTS</h1>
+    <p class="subtitle">A Wizarding World &middot; Story &amp; Open World</p>
+    <nav class="menu-buttons">
+      <button id="btn-new" class="mbtn gold">New Game</button>
+      <button id="btn-continue" class="mbtn">Continue</button>
+      <button id="btn-load" class="mbtn">Load Game</button>
+      <button id="btn-how" class="mbtn">How to Play</button>
+      <button id="btn-settings" class="mbtn">Settings</button>
+      <button id="btn-credits" class="mbtn">Credits</button>
+    </nav>
+    <p class="menu-foot">Best with sound on &middot; Touch, keyboard &amp; mouse, and gamepad supported</p>
+  </div>
+</section>
+
+<!-- ============ CHARACTER SELECT ============ -->
+<section id="select" class="screen hidden">
+  <div class="panel wide">
+    <h2>Choose Your Character</h2>
+    <p class="hint">Every character lives in the castle. Whoever you choose, the others remain in the world with their own schedules, personalities and dialogue.</p>
+    <div id="char-grid"></div>
+    <div class="row between">
+      <button class="mbtn small" data-back="menu">Back</button>
+      <div class="mode-pick">
+        <button id="mode-story" class="mbtn small gold selected">📖 Story Mode</button>
+        <button id="mode-free" class="mbtn small">🌍 Open World</button>
+      </div>
+      <button id="btn-start" class="mbtn small gold">Begin at Hogwarts</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SORTING ============ -->
+<section id="sorting" class="screen hidden">
+  <div class="panel">
+    <h2>🎩 The Sorting Hat</h2>
+    <p id="sort-q" class="sort-q"></p>
+    <div id="sort-answers"></div>
+  </div>
+</section>
+
+<!-- ============ LOAD / SETTINGS / HOW / CREDITS ============ -->
+<section id="loadscreen" class="screen hidden"><div class="panel">
+  <h2>Load Game</h2><div id="save-list"></div>
+  <button class="mbtn small" data-back="menu">Back</button>
+</div></section>
+
+<section id="settings" class="screen hidden"><div class="panel">
+  <h2>Settings</h2>
+  <label class="set">Graphics quality
+    <select id="set-quality"><option value="low">Low (weak phones)</option><option value="medium" selected>Medium</option><option value="high">High (desktop)</option></select></label>
+  <label class="set">Camera sensitivity <input id="set-sens" type="range" min="0.4" max="2" step="0.1" value="1"></label>
+  <label class="set">Music &amp; sound <input id="set-sound" type="checkbox" checked></label>
+  <label class="set">Character voices <input id="set-voice" type="checkbox" checked></label>
+  <label class="set">Subtitles <input id="set-subs" type="checkbox" checked></label>
+  <label class="set">Invert camera Y <input id="set-invert" type="checkbox"></label>
+  <button class="mbtn small" data-back="menu">Back</button>
+</div></section>
+
+<section id="how" class="screen hidden"><div class="panel wide">
+  <h2>How to Play</h2>
+  <div class="cols">
+    <div><h3>Desktop</h3><ul>
+      <li><b>W A S D</b> move &middot; <b>Shift</b> run &middot; <b>Space</b> jump</li>
+      <li><b>Drag mouse</b> camera &middot; <b>Wheel</b> zoom</li>
+      <li><b>Click / F</b> cast selected spell</li>
+      <li><b>1–6</b> choose spell &middot; <b>Q</b> spell wheel</li>
+      <li><b>E</b> talk / use / open door</li>
+      <li><b>B</b> broom flight &middot; <b>C</b> stealth crouch</li>
+      <li><b>M</b> Marauder's Map &middot; <b>I</b> inventory &middot; <b>J</b> journal</li>
+      <li><b>Esc / P</b> pause &amp; save</li></ul></div>
+    <div><h3>Mobile</h3><ul>
+      <li>Left thumbstick to move, swipe right side for camera</li>
+      <li>✨ cast &middot; ✋ interact &middot; ⤒ jump &middot; 🧹 broom</li>
+      <li>Tap a spell in the spell bar to select it</li>
+      <li>Pinch to zoom the camera</li></ul>
+    <h3>Life at Hogwarts</h3><ul>
+      <li>Follow the golden beacon for your current quest</li>
+      <li>Talk to everyone — relationships and house points matter</li>
+      <li>Night roaming risks prefects and Filch; use stealth or Disillusionment</li>
+      <li>Earn galleons, brew potions, shop in Hogsmeade, play Quidditch</li></ul></div>
+  </div>
+  <button class="mbtn small" data-back="menu">Back</button>
+</div></section>
+
+<section id="credits" class="screen hidden"><div class="panel">
+  <h2>Credits</h2>
+  <p>A fan-made, non-commercial tribute built from scratch: procedural castle, characters, spells, quests, music and sound — no game assets were copied.</p>
+  <p>Engine: Three.js (MIT). Everything else: original code in this repository.</p>
+  <button class="mbtn small" data-back="menu">Back</button>
+</div></section>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden">
+  <div id="bars">
+    <div class="bar"><span>❤️</span><div class="track"><div id="hp-fill"></div></div><b id="hp-num"></b></div>
+    <div class="bar"><span>🔮</span><div class="track"><div id="mp-fill"></div></div><b id="mp-num"></b></div>
+    <div id="purse">🪙 <span id="galleons">0</span> &middot; 🏆 <span id="housepoints">0</span></div>
+  </div>
+  <div id="clockbox"><div id="clock">☀️ 09:00</div><div id="weather">Clear</div><canvas id="minimap" width="132" height="132"></canvas></div>
+  <div id="quest-tracker"><div id="quest-title"></div><div id="quest-obj"></div><div id="quest-dist"></div></div>
+  <div id="crosshair">✦</div>
+  <div id="interact" class="hidden"></div>
+  <div id="spellbar"></div>
+  <div id="touch-ui">
+    <div id="stick"><div id="stick-knob"></div></div>
+    <div id="touch-btns">
+      <button id="t-cast" title="Cast">✨</button>
+      <button id="t-use" title="Interact">✋</button>
+      <button id="t-jump" title="Jump">⤒</button>
+      <button id="t-broom" title="Broom">🧹</button>
+    </div>
+  </div>
+  <button id="btn-pause">☰</button>
+</div>
+
+<!-- ============ DIALOGUE ============ -->
+<div id="dialogue" class="hidden">
+  <div id="dlg-name"></div>
+  <p id="dlg-text"></p>
+  <div id="dlg-choices"></div>
+  <button id="dlg-next" class="mbtn small gold">Continue ▸</button>
+</div>
+
+<!-- ============ PANELS (pause / inventory / shop / potions / journal / map) ============ -->
+<section id="panel-screen" class="screen hidden"><div class="panel wide">
+  <h2 id="panel-title"></h2>
+  <div id="panel-body"></div>
+  <div class="row between">
+    <div id="panel-tabs"></div>
+    <button id="panel-close" class="mbtn small gold">Close</button>
+  </div>
+</div></section>
+
+<div id="loading" class="hidden"><div class="load-inner">
+  <div class="crest spin">⚜</div><p id="loading-text">Raising the castle…</p>
+  <div class="track big"><div id="loading-fill"></div></div>
+</div></div>
+
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.min.js"}}
+</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

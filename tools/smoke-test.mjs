@@ -1,0 +1,24 @@
+// Headless smoke test: every module loads, data is sane, systems self-test passes.
+import { CHARACTERS, HOUSES } from '../src/data.js';
+import { STORY_QUESTS, SIDE_QUESTS, DIALOGUES, SORTING_QUESTIONS, QuestManager } from '../src/quests.js';
+import { SPELLS, POTIONS, INGREDIENTS, SHOP_ITEMS, runSystemsSelfTest } from '../src/systems.js';
+let fail = 0;
+const check = (name, ok) => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + name); if (!ok) fail++; };
+check('characters >= 18', CHARACTERS.length >= 18);
+check('playable >= 8', CHARACTERS.filter(c => c.playable).length >= 8);
+check('houses >= 4', Object.keys(HOUSES).length >= 4);
+check('story quests >= 14', STORY_QUESTS.length >= 14);
+check('side quests >= 16', SIDE_QUESTS.length >= 16);
+check('dialogues >= 14', Object.keys(DIALOGUES).length >= 14);
+check('sorting questions >= 6', SORTING_QUESTIONS.length >= 6);
+check('spells >= 24', SPELLS.length >= 24);
+check('potions >= 10', POTIONS.length >= 10);
+check('ingredients >= 14', INGREDIENTS.length >= 14);
+check('shop items >= 20', SHOP_ITEMS.length >= 20);
+const qm = new QuestManager(() => {});
+check('quest manager starts story', !!qm.startStory() && !!qm.current());
+const st = runSystemsSelfTest();
+check('systems self-test (' + st.passed + ' passed)', st.failed.length === 0);
+if (st.failed.length) console.log('  failed:', st.failed);
+console.log(fail ? `\n${fail} FAILURES` : '\nALL SMOKE TESTS PASSED');
+process.exit(fail ? 1 : 0);
